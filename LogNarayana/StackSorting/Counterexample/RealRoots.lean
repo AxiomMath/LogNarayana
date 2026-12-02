@@ -1,0 +1,524 @@
+/-
+Copyright (c) 2026 Axiom Math. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Axiom Math
+-/
+module
+
+public import LogNarayana.StackSorting.Counterexample.Basic
+
+/-!
+# The real zeros of `D_{π⋆}`
+
+The fiber descent polynomial `D_{π⋆}(x)` has degree `269` and exactly `265` real zeros, counted
+with multiplicity.
+
+The lower bound comes from the factorization `D_{π⋆} = 2 x^11 f₂₂^3 f₁₉₂` over `ℤ`, checked on
+coefficient lists, and from `22` and `188` sign changes of `f₂₂` and `f₁₉₂` at explicit rational
+points. The upper bound comes from a nonreal zero `w` of `Γ_{π⋆}`: each of `w` and `conj w` is
+`x / (1 + x)^2` for two distinct nonreal `x`, and `D_{π⋆}(x) = (1 + x)^280 Γ_{π⋆}(x / (1 + x)^2)`
+vanishes at these four points.
+-/
+
+open Polynomial
+
+namespace List
+
+/-! ### Coefficient data -/
+
+set_option linter.style.longLine false in
+/-- The coefficient list of the factor `f₂₂(x) = (1 + x)^22 f₁₁(x / (1 + x)^2)` of `D_{π⋆}`. -/
+private def f22Coeffs : List ℤ := [
+    1, 253, 19481, 681835, 12954865, 147685461, 1075994073, 5226256926, 17420856420, 40648664980,
+    67255063876, 79483257308, 67255063876, 40648664980, 17420856420, 5226256926, 1075994073,
+    147685461, 12954865, 681835, 19481, 253, 1]
+
+set_option linter.style.longLine false in
+/-- The coefficient list of the factor `f₁₉₂(x) = (1 + x)^192 f₉₆(x / (1 + x)^2)` of `D_{π⋆}`. -/
+private def f192Coeffs : List ℤ := [
+    3878, 8343006, 8577635304, 5617553039644, 2635876658397423, 945123499163950323,
+    269756883212395144984, 63046921568824582386075, 12320073954886345425424107,
+    2045480911045858999015846511, 292263604411177533221764297215, 36317355578667777544894161925119,
+    3959489384938502917750336710613598, 381605604423644127557131001427899679,
+    32724225663890409594177597309509618019, 2511212711080037528309852307671674395314,
+    173322373349667084180775595169724725192756, 10808027556849234543153920474018781146045058,
+    611401539627977197680728869577431283348507615, 31491685792443278819746134344476620920917362537,
+    1481878562714634236352087230544644986250008186530,
+    63901451369421428302185275093265989787567936453665,
+    2532304781573492118789647428159301883542177810594115,
+    92461034119743532405539697597945552786307134889267085,
+    3118063126071453626648101372200174793508082813815502877,
+    97334097180842264648523047929329577263987409950584521425,
+    2818396905215432792872897891711020723304235478431740319130,
+    75847058726603039833986168017920581774321293554879839552625,
+    1900475649880441512858304063106464396220430258894989599249593,
+    44413050997691099542528921524535908786634068632688054651424608,
+    969563105190170703303293863659619111803748580941815679074342770,
+    19802032514843038349418291424180471244958777661022230508256078630,
+    378900156051571224954476134378382629289495301865512639982560161700,
+    6801416652573779845479280237198209324221871361570828976597322667182,
+    114677891275181009042118109906945823304505306777569278490468990104178,
+    1818369822449144067736702429171665537364179211088397884371702332047520,
+    27145381130770604918908317444095184200145865272104729286895815425177565,
+    381930561742064676048001567413292901088787026325315673159527562907851445,
+    5069760559458022138718953630334019458370943612093054169478333027096974682,
+    63551060452564054017233752058495352758912611887938042904814535926127263317,
+    752987219207200229840912651349943401179291086796365107544537822008927811905,
+    8440335494554888079838589794440660015399498309082300104945516945851377599745,
+    89577493261056454212210248302733280807473875603426021824619160974067335247415,
+    900840754698174070651099402055698890556192102558728588594705347305579508170773,
+    8590807176774594339586323222011740079290528875910637348013169153605124585045530,
+    77744314302404344224452653094173013199558977724248406714536630401990098618310605,
+    668112771933221879977048672816639166663801439800490230613292664045479893822193155,
+    5455841850720900168836519330184990923220899808165808836079109029523697922896976890,
+    42361994117009688820054542099776206408791784380711502205071083846970315635116007588,
+    312934499165186866100621678704568203183204412820044826886151210977602288069452423850,
+    2200601384743284175289096373250696311752484238913007597354909456461711918025232102167,
+    14739335610721256170770068672743956172768104520659384542290290801030740473576104971739,
+    94078522646240706679846507049620829104676237984669655241374433531776340847180763582246,
+    572528163555495270897767919718720802154172742173734471516177413342387845686780125624331,
+    3323574807047250874569097825699020903904273785564698904131942728223083021882242648592611,
+    18412633101777439600350634428385353307717970687970996567745558697856999286598568121734027,
+    97391112337248507162826674742405638268591824167636465214427254331361231781084637420425831,
+    492038181278418147701276886487946147636319986822253334768210924642962564858221553020980455,
+    2375361233258995156275559263431112153218764217012984495288888631418367486959980034584917424,
+    10961748205278745533559780772653002710143188535184944348269539510649986401231975967389341663,
+    48373786381720753783751102431382860946991176985935922954009045910360473110175049082248708395,
+    204208785053805854111562144949219672403367844251107796927095425514744102018840594295957196716,
+    824935986824350146984517899246610046615040489767866246587428361667593364581899872211937483552,
+    3189985132966119355525943006127979702963220187603151507791153563926495882063498772178794203782,
+    11811761122769273705581179764574196820400225327120579293660673983675847222916293467539241426586,
+    41891641114829390716507428142981717971160909567781583219838647728157410159994588741846440692956,
+    142347644455349511838162837374620703078433863104829452923457907834296658381733475518632819689064,
+    463555117923485517620792786236209543269929396808285411973546827561761236523991780467339523562072,
+    1447082715641472700031260972403988182078707899842714450066311259213797998871336724044041357519510,
+    4331454719208311913372312872244147843839111279700806514593426089488271137986459312271392386297470,
+    12434411656751208204161390629122464690132983569186995379112828372556548107629956590093204673388520,
+    34242503746427070399484287058663783669978887643740374991045951567691962811974990883009000226976270,
+    90478975107756449871948486063619020579777265407974059602123619960757374416946540186993806874655070,
+    229435304916231484768939298251104623585595631514063307433867227529380700526357807095180260876634710,
+    558453893114843226971590811206967581163768121699840525276159667643440749825829487286348989518115070,
+    1304994454499261564509082480934341626389136880849564070870578182662357788157125201121139258441729830,
+    2928193864331529945750404387737899236682929338010282993325189906385941644564042221476892250730945180,
+    6310041798579356745630943673545946347051232502179778247859075030702401414722240078660636739715229750,
+    13060906022813584372618961364615091010226626234466879291996948793358943175105547669997981173313657510,
+    25970870313805547684055610045350249445070436332595797405774412484049041208656753960636677219261062820,
+    49617108108216028319917731604092066199077604648369112418288560746108239150635220889406959886013367080,
+    91088588372425585502071688472720088775106842557440856245285900720054547510508041244538295271956990340,
+    160707518540017695849283032354311368410312991756341112897147483224938753224847628826029390762125142270,
+    272518877698426806610092549234821495497250737891657266926282960528013959914137202029292495856625656730,
+    444211753226429543407823752612933329676620725625028762373150041389559741335690367592884233439011276580,
+    696077995793450394203107979318458827237140388473640751893927166384574511091764494051555999103891401370,
+    1048668050060383443320954708712661063691552391790782789228590403443416824603613876766214315061534145190,
+    1519024799665579647767255264429469570537726763316242641800443267033767977375661780988966199264707735330,
+    2115774676642708547617936941707826093402204588682307731983195959674964296868052035021208003447346678770,
+    2833866272850469726505921336294230560782624084897298691105304367682887097705140872106884137457948402250,
+    3650219759826662354893958442585480708087467494071786894951493856972114930751028161552744559867740599900,
+    4521779970316549440775554724347510104666314900133843948866531092624335741648631412020904390528462133130,
+    5387265147027036146151510257019057475168332031229004313756175361878257123616344331454746181320155897530,
+    6173199143122493470245476754236945250053919041415670882092614648740569589280597948578802695189265619680,
+    6803720985832107413301203132500355825516282373524084922485783055313285666957051753912640002900639697580,
+    7212486431021704070655030352446027919909898536069003401390552737856632620783703262286710224075031607020,
+    7354118869950596229920242157176618766054789420393095522683617281710562213914498405605288577322629291320,
+    7212486431021704070655030352446027919909898536069003401390552737856632620783703262286710224075031607020,
+    6803720985832107413301203132500355825516282373524084922485783055313285666957051753912640002900639697580,
+    6173199143122493470245476754236945250053919041415670882092614648740569589280597948578802695189265619680,
+    5387265147027036146151510257019057475168332031229004313756175361878257123616344331454746181320155897530,
+    4521779970316549440775554724347510104666314900133843948866531092624335741648631412020904390528462133130,
+    3650219759826662354893958442585480708087467494071786894951493856972114930751028161552744559867740599900,
+    2833866272850469726505921336294230560782624084897298691105304367682887097705140872106884137457948402250,
+    2115774676642708547617936941707826093402204588682307731983195959674964296868052035021208003447346678770,
+    1519024799665579647767255264429469570537726763316242641800443267033767977375661780988966199264707735330,
+    1048668050060383443320954708712661063691552391790782789228590403443416824603613876766214315061534145190,
+    696077995793450394203107979318458827237140388473640751893927166384574511091764494051555999103891401370,
+    444211753226429543407823752612933329676620725625028762373150041389559741335690367592884233439011276580,
+    272518877698426806610092549234821495497250737891657266926282960528013959914137202029292495856625656730,
+    160707518540017695849283032354311368410312991756341112897147483224938753224847628826029390762125142270,
+    91088588372425585502071688472720088775106842557440856245285900720054547510508041244538295271956990340,
+    49617108108216028319917731604092066199077604648369112418288560746108239150635220889406959886013367080,
+    25970870313805547684055610045350249445070436332595797405774412484049041208656753960636677219261062820,
+    13060906022813584372618961364615091010226626234466879291996948793358943175105547669997981173313657510,
+    6310041798579356745630943673545946347051232502179778247859075030702401414722240078660636739715229750,
+    2928193864331529945750404387737899236682929338010282993325189906385941644564042221476892250730945180,
+    1304994454499261564509082480934341626389136880849564070870578182662357788157125201121139258441729830,
+    558453893114843226971590811206967581163768121699840525276159667643440749825829487286348989518115070,
+    229435304916231484768939298251104623585595631514063307433867227529380700526357807095180260876634710,
+    90478975107756449871948486063619020579777265407974059602123619960757374416946540186993806874655070,
+    34242503746427070399484287058663783669978887643740374991045951567691962811974990883009000226976270,
+    12434411656751208204161390629122464690132983569186995379112828372556548107629956590093204673388520,
+    4331454719208311913372312872244147843839111279700806514593426089488271137986459312271392386297470,
+    1447082715641472700031260972403988182078707899842714450066311259213797998871336724044041357519510,
+    463555117923485517620792786236209543269929396808285411973546827561761236523991780467339523562072,
+    142347644455349511838162837374620703078433863104829452923457907834296658381733475518632819689064,
+    41891641114829390716507428142981717971160909567781583219838647728157410159994588741846440692956,
+    11811761122769273705581179764574196820400225327120579293660673983675847222916293467539241426586,
+    3189985132966119355525943006127979702963220187603151507791153563926495882063498772178794203782,
+    824935986824350146984517899246610046615040489767866246587428361667593364581899872211937483552,
+    204208785053805854111562144949219672403367844251107796927095425514744102018840594295957196716,
+    48373786381720753783751102431382860946991176985935922954009045910360473110175049082248708395,
+    10961748205278745533559780772653002710143188535184944348269539510649986401231975967389341663,
+    2375361233258995156275559263431112153218764217012984495288888631418367486959980034584917424,
+    492038181278418147701276886487946147636319986822253334768210924642962564858221553020980455,
+    97391112337248507162826674742405638268591824167636465214427254331361231781084637420425831,
+    18412633101777439600350634428385353307717970687970996567745558697856999286598568121734027,
+    3323574807047250874569097825699020903904273785564698904131942728223083021882242648592611,
+    572528163555495270897767919718720802154172742173734471516177413342387845686780125624331,
+    94078522646240706679846507049620829104676237984669655241374433531776340847180763582246,
+    14739335610721256170770068672743956172768104520659384542290290801030740473576104971739,
+    2200601384743284175289096373250696311752484238913007597354909456461711918025232102167,
+    312934499165186866100621678704568203183204412820044826886151210977602288069452423850,
+    42361994117009688820054542099776206408791784380711502205071083846970315635116007588,
+    5455841850720900168836519330184990923220899808165808836079109029523697922896976890,
+    668112771933221879977048672816639166663801439800490230613292664045479893822193155,
+    77744314302404344224452653094173013199558977724248406714536630401990098618310605,
+    8590807176774594339586323222011740079290528875910637348013169153605124585045530,
+    900840754698174070651099402055698890556192102558728588594705347305579508170773,
+    89577493261056454212210248302733280807473875603426021824619160974067335247415,
+    8440335494554888079838589794440660015399498309082300104945516945851377599745,
+    752987219207200229840912651349943401179291086796365107544537822008927811905,
+    63551060452564054017233752058495352758912611887938042904814535926127263317,
+    5069760559458022138718953630334019458370943612093054169478333027096974682,
+    381930561742064676048001567413292901088787026325315673159527562907851445,
+    27145381130770604918908317444095184200145865272104729286895815425177565,
+    1818369822449144067736702429171665537364179211088397884371702332047520,
+    114677891275181009042118109906945823304505306777569278490468990104178,
+    6801416652573779845479280237198209324221871361570828976597322667182,
+    378900156051571224954476134378382629289495301865512639982560161700,
+    19802032514843038349418291424180471244958777661022230508256078630,
+    969563105190170703303293863659619111803748580941815679074342770,
+    44413050997691099542528921524535908786634068632688054651424608,
+    1900475649880441512858304063106464396220430258894989599249593,
+    75847058726603039833986168017920581774321293554879839552625,
+    2818396905215432792872897891711020723304235478431740319130,
+    97334097180842264648523047929329577263987409950584521425,
+    3118063126071453626648101372200174793508082813815502877,
+    92461034119743532405539697597945552786307134889267085,
+    2532304781573492118789647428159301883542177810594115,
+    63901451369421428302185275093265989787567936453665,
+    1481878562714634236352087230544644986250008186530,
+    31491685792443278819746134344476620920917362537, 611401539627977197680728869577431283348507615,
+    10808027556849234543153920474018781146045058, 173322373349667084180775595169724725192756,
+    2511212711080037528309852307671674395314, 32724225663890409594177597309509618019,
+    381605604423644127557131001427899679, 3959489384938502917750336710613598,
+    36317355578667777544894161925119, 292263604411177533221764297215, 2045480911045858999015846511,
+    12320073954886345425424107, 63046921568824582386075, 269756883212395144984, 945123499163950323,
+    2635876658397423, 5617553039644, 8577635304, 8343006, 3878]
+
+/-- Increasing rational points `p / q`, as pairs `(p, q)`, at which `f₂₂` alternates in sign. -/
+private def f22Points : List (ℤ × ℤ) := [
+    (-225, 1), (-97, 1), (-32, 1), (-16, 1), (-10, 1), (-6, 1), (-4, 1), (-3, 1), (-2, 1), (-3, 2),
+    (-4, 3), (-1, 1), (-3, 4), (-2, 3), (-1, 2), (-1, 3), (-1, 4), (-1, 6), (-1, 8), (-1, 15), (-1,
+    28), (-1, 64), (-1, 256)]
+
+/-- Increasing rational points `p / q`, as pairs `(p, q)`, at which `f₁₉₂` alternates in sign. -/
+private def f192Points : List (ℤ × ℤ) := [
+    (-258, 1), (-165, 1), (-156, 1), (-151, 1), (-143, 1), (-132, 1), (-128, 1), (-126, 1), (-251,
+    2), (-88, 1), (-49, 1), (-46, 1), (-45, 1), (-42, 1), (-39, 1), (-38, 1), (-149, 4), (-37, 1),
+    (-30, 1), (-23, 1), (-43, 2), (-21, 1), (-20, 1), (-18, 1), (-35, 2), (-52, 3), (-69, 4), (-15,
+    1), (-13, 1), (-25, 2), (-12, 1), (-11, 1), (-21, 2), (-10, 1), (-79, 8), (-49, 5), (-9, 1),
+    (-8, 1), (-31, 4), (-15, 2), (-7, 1), (-13, 2), (-19, 3), (-25, 4), (-31, 5), (-6, 1), (-11, 2),
+    (-16, 3), (-41, 8), (-5, 1), (-9, 2), (-13, 3), (-17, 4), (-25, 6), (-33, 8), (-4, 1), (-15, 4),
+    (-11, 3), (-7, 2), (-13, 4), (-25, 8), (-3, 1), (-47, 16), (-32, 11), (-17, 6), (-11, 4), (-8,
+    3), (-5, 2), (-7, 3), (-9, 4), (-11, 5), (-15, 7), (-17, 8), (-23, 11), (-33, 16), (-2, 1),
+    (-15, 8), (-9, 5), (-7, 4), (-5, 3), (-8, 5), (-11, 7), (-17, 11), (-20, 13), (-3, 2), (-10, 7),
+    (-4, 3), (-9, 7), (-5, 4), (-6, 5), (-7, 6), (-9, 8), (-13, 12), (-17, 16), (-1, 1), (-15, 16),
+    (-12, 13), (-7, 8), (-6, 7), (-5, 6), (-4, 5), (-10, 13), (-3, 4), (-5, 7), (-2, 3), (-13, 20),
+    (-20, 31), (-7, 11), (-5, 8), (-3, 5), (-4, 7), (-5, 9), (-8, 15), (-1, 2), (-15, 31), (-11,
+    23), (-9, 19), (-7, 15), (-5, 11), (-7, 16), (-3, 7), (-2, 5), (-3, 8), (-4, 11), (-6, 17),
+    (-10, 29), (-19, 56), (-1, 3), (-10, 31), (-4, 13), (-2, 7), (-3, 11), (-4, 15), (-1, 4), (-7,
+    29), (-6, 25), (-4, 17), (-3, 13), (-2, 9), (-1, 5), (-6, 31), (-3, 16), (-2, 11), (-1, 6), (-5,
+    31), (-4, 25), (-5, 32), (-2, 13), (-1, 7), (-2, 15), (-4, 31), (-1, 8), (-1, 9), (-5, 49), (-6,
+    59), (-1, 10), (-3, 31), (-1, 11), (-1, 12), (-2, 25), (-1, 13), (-1, 15), (-4, 69), (-3, 52),
+    (-3, 53), (-1, 18), (-1, 20), (-1, 21), (-2, 43), (-1, 23), (-1, 29), (-1, 37), (-3, 112), (-1,
+    38), (-1, 39), (-1, 42), (-1, 45), (-1, 46), (-1, 49), (-1, 64), (-2, 251), (-1, 126), (-1,
+    128), (-1, 132), (-1, 142), (-1, 151), (-1, 156), (-1, 165), (-1, 256)]
+
+/-! ### Evaluation at rational points -/
+
+/-- The homogenized value `∑ i, l[i] a^i b^(|l| - 1 - i)` of the coefficient list `l` at `a / b`,
+computed by Horner's rule. -/
+private def scaledEval (a b : ℤ) : List ℤ → ℤ
+  | [] => 0
+  | c :: l => c * b ^ l.length + a * scaledEval a b l
+
+private lemma pow_length_mul_eval_ofList (a b : ℤ) (hb : (b : ℝ) ≠ 0) (l : List ℤ) :
+    (b : ℝ) ^ l.length * (ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a : ℝ) / b) =
+      b * scaledEval a b l := by
+  induction l with
+  | nil => simp [scaledEval]
+  | cons c l ih =>
+    simp only [List.map_cons, ofList_cons, eval_add, eval_C, eval_mul, eval_X, List.length_cons,
+      scaledEval]
+    push_cast
+    rw [pow_succ, mul_add, show (b : ℝ) ^ l.length * b * (a / b * _) =
+      a * (b ^ l.length * (ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a : ℝ) / b)) by field_simp,
+      ih]
+    ring
+
+/-- If `scaledEval` has opposite signs at `a₁ / b₁` and `a₂ / b₂` (with `b₁, b₂ > 0`), so does
+the polynomial. -/
+private lemma eval_mul_eval_neg_of_scaledEval {l : List ℤ} {a₁ b₁ a₂ b₂ : ℤ} (hb₁ : 0 < b₁)
+    (hb₂ : 0 < b₂) (h : scaledEval a₁ b₁ l * scaledEval a₂ b₂ l < 0) :
+    (ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a₁ : ℝ) / b₁) *
+      (ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a₂ : ℝ) / b₂) < 0 := by
+  have hb₁' : (0 : ℝ) < b₁ := by exact_mod_cast hb₁
+  have hb₂' : (0 : ℝ) < b₂ := by exact_mod_cast hb₂
+  have e₁ := pow_length_mul_eval_ofList a₁ b₁ hb₁'.ne' l
+  have e₂ := pow_length_mul_eval_ofList a₂ b₂ hb₂'.ne' l
+  have h' : ((scaledEval a₁ b₁ l : ℤ) : ℝ) * (scaledEval a₂ b₂ l : ℝ) < 0 := by exact_mod_cast h
+  have key : ((b₁ : ℝ) ^ l.length * (b₂ : ℝ) ^ l.length) *
+      ((ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a₁ : ℝ) / b₁) *
+        (ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a₂ : ℝ) / b₂)) < 0 := by
+    calc _ = ((b₁ : ℝ) ^ l.length * (ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a₁ : ℝ) / b₁)) *
+          ((b₂ : ℝ) ^ l.length * (ofList (l.map (Int.cast : ℤ → ℝ))).eval ((a₂ : ℝ) / b₂)) := by
+          ring
+      _ = ((b₁ : ℝ) * b₂) * ((scaledEval a₁ b₁ l : ℝ) * (scaledEval a₂ b₂ l : ℝ)) := by
+          rw [e₁, e₂]; ring
+      _ < 0 := mul_neg_of_pos_of_neg (by positivity) h'
+  exact neg_of_mul_neg_right key (by positivity)
+
+/-- A real polynomial taking values of opposite signs at `x < y` has a root in `(x, y)`. -/
+private lemma exists_mem_Ioo_isRoot_of_eval_mul_neg {P : ℝ[X]} {x y : ℝ} (hxy : x < y)
+    (h : P.eval x * P.eval y < 0) : ∃ r ∈ Set.Ioo x y, P.IsRoot r := by
+  rcases mul_neg_iff.1 h with ⟨hx, hy⟩ | ⟨hx, hy⟩
+  · obtain ⟨r, hr, hr0⟩ := intermediate_value_Ioo' hxy.le P.continuousOn
+      (show (0 : ℝ) ∈ Set.Ioo (P.eval y) (P.eval x) from ⟨hy, hx⟩)
+    exact ⟨r, hr, hr0⟩
+  · obtain ⟨r, hr, hr0⟩ := intermediate_value_Ioo hxy.le P.continuousOn
+      (show (0 : ℝ) ∈ Set.Ioo (P.eval x) (P.eval y) from ⟨hx, hy⟩)
+    exact ⟨r, hr, hr0⟩
+
+/-- `signChain l pts`: the points `p / q` of `pts` (as pairs `(p, q)` with `q > 0`) increase, and
+the polynomial with coefficient list `l` changes sign between any two consecutive ones. -/
+private def signChain (l : List ℤ) : List (ℤ × ℤ) → Bool
+  | a :: b :: rest =>
+    (decide (0 < a.2) && decide (0 < b.2) && decide (a.1 * b.2 < b.1 * a.2) &&
+      decide (scaledEval a.1 a.2 l * scaledEval b.1 b.2 l < 0)) && signChain l (b :: rest)
+  | _ => true
+
+private lemma exists_finset_isRoot_of_signChain (l : List ℤ) (a : ℤ × ℤ) (rest : List (ℤ × ℤ))
+    (h : signChain l (a :: rest) = true) :
+    ∃ S : Finset ℝ, S.card = rest.length ∧
+      ∀ r ∈ S, (a.1 : ℝ) / a.2 < r ∧ (ofList (l.map (Int.cast : ℤ → ℝ))).IsRoot r := by
+  induction rest generalizing a with
+  | nil => exact ⟨∅, rfl, by simp⟩
+  | cons b rest ih =>
+    simp only [signChain, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨⟨⟨ha, hb⟩, hab⟩, hs⟩, h'⟩ := h
+    obtain ⟨S, hS, hSr⟩ := ih b h'
+    have hxy : (a.1 : ℝ) / a.2 < b.1 / b.2 := by
+      rw [div_lt_div_iff₀ (by exact_mod_cast ha) (by exact_mod_cast hb)]
+      exact_mod_cast hab
+    obtain ⟨r, hr, hroot⟩ :=
+      exists_mem_Ioo_isRoot_of_eval_mul_neg hxy (eval_mul_eval_neg_of_scaledEval ha hb hs)
+    have hrS : r ∉ S := fun hm => lt_asymm (hSr r hm).1 hr.2
+    refine ⟨insert r S, by rw [Finset.card_insert_of_notMem hrS, hS, List.length_cons], ?_⟩
+    intro x hx
+    rcases Finset.mem_insert.1 hx with rfl | hx
+    · exact ⟨hr.1, hroot⟩
+    · exact ⟨hxy.trans (hSr x hx).1, (hSr x hx).2⟩
+
+/-- A sign chain of `n + 1` points gives `n` distinct real roots. -/
+private lemma length_sub_one_le_card_roots_of_signChain {l : List ℤ} {pts : List (ℤ × ℤ)}
+    (h : signChain l pts = true) (h0 : ofList (l.map (Int.cast : ℤ → ℝ)) ≠ 0) :
+    pts.length - 1 ≤ (ofList (l.map (Int.cast : ℤ → ℝ))).roots.card := by
+  cases pts with
+  | nil => exact Nat.zero_le _
+  | cons a rest =>
+    obtain ⟨S, hS, hSr⟩ := exists_finset_isRoot_of_signChain l a rest h
+    rw [List.length_cons, Nat.add_sub_cancel, ← hS]
+    calc S.card ≤ (ofList (l.map (Int.cast : ℤ → ℝ))).roots.toFinset.card :=
+          Finset.card_le_card fun r hr => Multiset.mem_toFinset.2 ((mem_roots h0).2 (hSr r hr).2)
+      _ ≤ _ := Multiset.toFinset_card_le _
+
+private lemma f22_signChain : f22Points.length = 23 ∧ signChain f22Coeffs f22Points = true := by
+  decide +kernel
+
+private lemma f192_signChain :
+    f192Points.length = 189 ∧ signChain f192Coeffs f192Points = true := by
+  decide +kernel
+
+/-! ### The factorization `D_{π⋆} = 2 x^11 f₂₂^3 f₁₉₂` -/
+
+/-- Product of integer coefficient lists. -/
+private abbrev mulInt : List ℤ → List ℤ → List ℤ := CoeffList.mul 0 (· + ·) (· * ·)
+
+private lemma descentPiStar_eq_mulInt :
+    descentPiStar.map (Nat.cast : ℕ → ℤ) = mulInt (List.replicate 11 0 ++ [2])
+      (mulInt f22Coeffs (mulInt f22Coeffs (mulInt f22Coeffs f192Coeffs))) := by
+  decide +kernel
+
+private lemma eval_intCast_X (l : List ℤ) :
+    CoeffList.eval (fun n : ℤ => (n : ℝ[X])) X l = ofList (l.map (Int.cast : ℤ → ℝ)) := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp [CoeffList.eval_cons, ih]
+
+private lemma ofList_mulInt (l m : List ℤ) :
+    ofList ((mulInt l m).map (Int.cast : ℤ → ℝ)) =
+      ofList (l.map (Int.cast : ℤ → ℝ)) * ofList (m.map (Int.cast : ℤ → ℝ)) := by
+  rw [← eval_intCast_X, ← eval_intCast_X, ← eval_intCast_X]
+  exact CoeffList.eval_mul _ _ Int.cast_zero (fun a b => Int.cast_add a b)
+    (fun a b => Int.cast_mul a b) l m
+
+private lemma ofList_replicate_eleven :
+    ofList ((List.replicate 11 (0 : ℤ) ++ [2]).map (Int.cast : ℤ → ℝ)) = C 2 * X ^ 11 := by
+  simp [List.replicate_succ]
+  ring
+
+private lemma fiberDescentPolynomial_piStar_eq_mul :
+    piStar.fiberDescentPolynomial ℝ = C 2 * X ^ 11 *
+      (ofList (f22Coeffs.map (Int.cast : ℤ → ℝ)) * (ofList (f22Coeffs.map (Int.cast : ℤ → ℝ)) *
+        (ofList (f22Coeffs.map (Int.cast : ℤ → ℝ)) *
+          ofList (f192Coeffs.map (Int.cast : ℤ → ℝ))))) := by
+  rw [fiberDescentPolynomial_piStar, show (Nat.cast : ℕ → ℝ) = Int.cast ∘ Nat.cast from
+    funext fun n => (Int.cast_natCast n).symm, ← List.map_map, descentPiStar_eq_mulInt,
+    ofList_mulInt, ofList_mulInt, ofList_mulInt, ofList_mulInt, ofList_replicate_eleven]
+
+private lemma card_roots_of_mul_ne_zero {p q : ℝ[X]} (h : p * q ≠ 0) :
+    (p * q).roots.card = p.roots.card + q.roots.card := by
+  rw [roots_mul h, Multiset.card_add]
+
+private lemma le_card_roots_fiberDescentPolynomial_piStar :
+    265 ≤ (piStar.fiberDescentPolynomial ℝ).roots.card := by
+  have h0 := fiberDescentPolynomial_piStar_ne_zero
+  rw [fiberDescentPolynomial_piStar_eq_mul] at h0 ⊢
+  have h1 := right_ne_zero_of_mul h0
+  have h2 := right_ne_zero_of_mul h1
+  have h3 := right_ne_zero_of_mul h2
+  rw [card_roots_of_mul_ne_zero h0, card_roots_of_mul_ne_zero h1, card_roots_of_mul_ne_zero h2,
+    card_roots_of_mul_ne_zero h3, roots_C_mul _ two_ne_zero, roots_X_pow]
+  have k22 := length_sub_one_le_card_roots_of_signChain f22_signChain.2 (left_ne_zero_of_mul h1)
+  have k192 := length_sub_one_le_card_roots_of_signChain f192_signChain.2 (right_ne_zero_of_mul h3)
+  rw [f22_signChain.1] at k22
+  rw [f192_signChain.1] at k192
+  simp only [Multiset.card_nsmul, Multiset.card_singleton]
+  omega
+
+/-! ### The degree of `D_{π⋆}` -/
+
+/-- `D_{π⋆}(x)` has degree `269`. -/
+public theorem natDegree_fiberDescentPolynomial_piStar :
+    (piStar.fiberDescentPolynomial ℝ).natDegree = 269 := by
+  have hlen : descentPiStar.length = 270 := by decide +kernel
+  have hlt := natDegree_ofList_lt (l := descentPiStar.map (Nat.cast : ℕ → ℝ))
+    (by rw [Ne, List.map_eq_nil_iff, ← List.length_eq_zero_iff, hlen]; decide)
+  rw [List.length_map, hlen] at hlt
+  rw [fiberDescentPolynomial_piStar]
+  refine le_antisymm (Nat.le_of_lt_succ hlt) (le_natDegree_of_ne_zero ?_)
+  rw [coeff_ofList, List.getD_eq_getElem?_getD, List.getElem?_map]
+  have h : descentPiStar[269]? = some 7756 := by decide +kernel
+  rw [h]
+  norm_num
+
+/-! ### Four nonreal zeros -/
+
+/-- A nonreal `u` is `x / (1 + x)^2` for two distinct nonreal `x ≠ -1`. -/
+private lemma exists_ne_div_one_add_sq_eq {u : ℂ} (hu : u.im ≠ 0) :
+    ∃ x y : ℂ, x ≠ y ∧ (x.im ≠ 0 ∧ 1 + x ≠ 0 ∧ x / (1 + x) ^ 2 = u) ∧
+      (y.im ≠ 0 ∧ 1 + y ≠ 0 ∧ y / (1 + y) ^ 2 = u) := by
+  have hu0 : u ≠ 0 := fun h => hu (by simp [h])
+  obtain ⟨s, hs⟩ := IsAlgClosed.isSquare (discrim u (2 * u - 1) u)
+  have hs0 : s ≠ 0 := by
+    rintro rfl
+    have h4 : u = 1 / 4 := by
+      rw [discrim, mul_zero] at hs
+      linear_combination -hs / 4
+    exact hu (by rw [h4]; norm_num)
+  have key : ∀ x : ℂ, u * (x * x) + (2 * u - 1) * x + u = 0 →
+      x.im ≠ 0 ∧ 1 + x ≠ 0 ∧ x / (1 + x) ^ 2 = u := by
+    intro x hx
+    have h1 : 1 + x ≠ 0 := by
+      intro h
+      have : x = -1 := by linear_combination h
+      subst this
+      exact one_ne_zero (by linear_combination hx : (1 : ℂ) = 0)
+    have hq : x / (1 + x) ^ 2 = u := by
+      rw [div_eq_iff (pow_ne_zero 2 h1)]
+      linear_combination -hx
+    refine ⟨?_, h1, hq⟩
+    intro hxi
+    have hxr : x = (x.re : ℂ) := Complex.ext (by simp) (by simp [hxi])
+    apply hu
+    rw [← hq, hxr]
+    norm_cast
+  have h2u : (2 : ℂ) * u ≠ 0 := mul_ne_zero two_ne_zero hu0
+  refine ⟨(-(2 * u - 1) + s) / (2 * u), (-(2 * u - 1) - s) / (2 * u), ?_,
+    key _ ((quadratic_eq_zero_iff hu0 hs _).2 (Or.inl rfl)),
+    key _ ((quadratic_eq_zero_iff hu0 hs _).2 (Or.inr rfl))⟩
+  intro h
+  rw [div_left_inj₀ h2u] at h
+  exact hs0 (by linear_combination h / 2)
+
+private lemma aeval_ofList_map_natCast (l : List ℕ) (z : ℂ) :
+    aeval z (ofList (l.map (Nat.cast : ℕ → ℝ))) = (ofList (l.map (Nat.cast : ℕ → ℂ))).eval z := by
+  rw [aeval_def, eval₂_eq_eval_map, map_ofList, List.map_map]
+  congr 3
+
+/-- `D_{π⋆}` vanishes at every `x ≠ -1` with `Γ_{π⋆}(x / (1 + x)^2) = 0`. -/
+private lemma aeval_fiberDescentPolynomial_piStar_eq_zero {x : ℂ} (h1 : 1 + x ≠ 0)
+    (hx : aeval (x / (1 + x) ^ 2) (piStar.fiberMatchingPolynomial ℝ) = 0) :
+    aeval x (piStar.fiberDescentPolynomial ℝ) = 0 := by
+  rw [fiberMatchingPolynomial_piStar, aeval_ofList_map_natCast,
+    ← fiberMatchingPolynomial_piStar] at hx
+  rw [fiberDescentPolynomial_piStar, aeval_ofList_map_natCast, ← fiberDescentPolynomial_piStar,
+    eval_fiberDescentPolynomial_eq_pow_mul_eval_fiberMatchingPolynomial (by norm_num)
+      piStar_mem_permWords h1, hx, mul_zero]
+
+private lemma card_roots_fiberDescentPolynomial_piStar_le :
+    (piStar.fiberDescentPolynomial ℝ).roots.card ≤ 265 := by
+  set D := piStar.fiberDescentPolynomial ℝ with hD
+  have hD0 : D ≠ 0 := fiberDescentPolynomial_piStar_ne_zero
+  have hdeg : D.natDegree = 269 := natDegree_fiberDescentPolynomial_piStar
+  set Dc := D.map (algebraMap ℝ ℂ) with hDc
+  have hDc0 : Dc ≠ 0 := (Polynomial.map_ne_zero_iff (algebraMap ℝ ℂ).injective).2 hD0
+  have hcard : Dc.roots.card = 269 := by
+    rw [IsAlgClosed.card_roots_eq_natDegree, hDc, natDegree_map, hdeg]
+  have hroot : ∀ x : ℂ, aeval x D = 0 → x ∈ Dc.roots := fun x hx =>
+    (mem_roots hDc0).2 (by rw [IsRoot, hDc, eval_map_algebraMap]; exact hx)
+  obtain ⟨w, hw, hw0⟩ := exists_im_ne_zero_aeval_fiberMatchingPolynomial_piStar_eq_zero
+  have hw0' : aeval ((starRingEnd ℂ) w) (piStar.fiberMatchingPolynomial ℝ) = 0 := by
+    rw [aeval_conj, hw0, map_zero]
+  have hwc : (starRingEnd ℂ) w ≠ w := fun h => hw (Complex.conj_eq_iff_im.1 h)
+  obtain ⟨x₁, x₂, h12, ⟨i₁, o₁, q₁⟩, ⟨i₂, o₂, q₂⟩⟩ := exists_ne_div_one_add_sq_eq hw
+  obtain ⟨x₃, x₄, h34, ⟨i₃, o₃, q₃⟩, ⟨i₄, o₄, q₄⟩⟩ :=
+    exists_ne_div_one_add_sq_eq (u := (starRingEnd ℂ) w) (by simpa using hw)
+  have hne : ∀ {x y : ℂ}, x / (1 + x) ^ 2 = w → y / (1 + y) ^ 2 = (starRingEnd ℂ) w → x ≠ y :=
+    fun hx hy hxy => hwc (by rw [← hy, ← hx, hxy])
+  let M : Multiset ℂ := {x₁, x₂, x₃, x₄}
+  have hM : M.Nodup := by
+    simp only [M, Multiset.insert_eq_cons, Multiset.nodup_cons, Multiset.mem_cons,
+      Multiset.mem_singleton, not_or, Multiset.nodup_singleton, and_true]
+    exact ⟨⟨h12, hne q₁ q₃, hne q₁ q₄⟩, ⟨hne q₂ q₃, hne q₂ q₄⟩, h34⟩
+  have hMle : M ≤ Dc.roots.filter (fun z => ¬ z.im = 0) := by
+    refine (Multiset.le_iff_subset hM).2 fun x hx => ?_
+    simp only [M, Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hx
+    rw [Multiset.mem_filter]
+    rcases hx with rfl | rfl | rfl | rfl
+    · exact ⟨hroot _ (aeval_fiberDescentPolynomial_piStar_eq_zero o₁ (by rw [q₁, hw0])), i₁⟩
+    · exact ⟨hroot _ (aeval_fiberDescentPolynomial_piStar_eq_zero o₂ (by rw [q₂, hw0])), i₂⟩
+    · exact ⟨hroot _ (aeval_fiberDescentPolynomial_piStar_eq_zero o₃ (by rw [q₃, hw0'])), i₃⟩
+    · exact ⟨hroot _ (aeval_fiberDescentPolynomial_piStar_eq_zero o₄ (by rw [q₄, hw0'])), i₄⟩
+  have hRle : D.roots.map (algebraMap ℝ ℂ) ≤ Dc.roots.filter (fun z => z.im = 0) := by
+    have hf : (D.roots.map (algebraMap ℝ ℂ)).filter (fun z => z.im = 0) =
+        D.roots.map (algebraMap ℝ ℂ) :=
+      Multiset.filter_eq_self.2 fun a ha => by
+        obtain ⟨r, -, rfl⟩ := Multiset.mem_map.1 ha
+        simp
+    rw [← hf]
+    exact Multiset.filter_le_filter _ (map_roots_le_of_injective D (algebraMap ℝ ℂ).injective)
+  have h4 : 4 ≤ (Dc.roots.filter (fun z => ¬ z.im = 0)).card := by
+    simpa [M] using Multiset.card_le_card hMle
+  have hR := Multiset.card_le_card hRle
+  rw [Multiset.card_map] at hR
+  have hsum := congrArg Multiset.card (Multiset.filter_add_not (fun z : ℂ => z.im = 0) Dc.roots)
+  rw [Multiset.card_add, hcard] at hsum
+  omega
+
+/-- `D_{π⋆}(x)` has exactly `265` real zeros, counted with multiplicity. -/
+public theorem card_roots_fiberDescentPolynomial_piStar :
+    (piStar.fiberDescentPolynomial ℝ).roots.card = 265 :=
+  le_antisymm card_roots_fiberDescentPolynomial_piStar_le
+    le_card_roots_fiberDescentPolynomial_piStar
+
+end List
