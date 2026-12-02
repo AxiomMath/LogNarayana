@@ -2097,3 +2097,21 @@ public def IsRealStableLimitClosed (σ : Type*) : Prop :=
 end Cited
 
 end
+
+section
+
+/-- The permutation
+`π⋆ = ι_{249,269} ι_{228,248} 270 ι_{207,227} 271 ι_{186,206} 272 ι_{165,185} 273 ι_{144,164}
+ι_{274,277} ι_{116,138} ι_{93,115} 139 ι_{70,92} 140 ι_{47,69} 141 ι_{24,46} 142 ι_{1,23} 143
+ι_{278,281} ∈ S_281`, where `ι_{a,b} = a (a+1) ⋯ b = List.range' a (b - a + 1)`. -/
+@[expose]
+public def piStar : List ℕ :=
+  List.range' 249 (269 - 249 + 1) ++ List.range' 228 (248 - 228 + 1) ++ [270] ++
+    List.range' 207 (227 - 207 + 1) ++ [271] ++ List.range' 186 (206 - 186 + 1) ++ [272] ++
+    List.range' 165 (185 - 165 + 1) ++ [273] ++ List.range' 144 (164 - 144 + 1) ++
+    List.range' 274 (277 - 274 + 1) ++ List.range' 116 (138 - 116 + 1) ++
+    List.range' 93 (115 - 93 + 1) ++ [139] ++ List.range' 70 (92 - 70 + 1) ++ [140] ++
+    List.range' 47 (69 - 47 + 1) ++ [141] ++ List.range' 24 (46 - 24 + 1) ++ [142] ++
+    List.range' 1 (23 - 1 + 1) ++ [143] ++ List.range' 278 (281 - 278 + 1)
+
+end
