@@ -3,7 +3,7 @@
 # Log-Concavity in Narayana Transforms and Stack-Sorting Fibers
 
 This is a Lean formalization of log-concavity and real-rootedness for stack-sorting fibers and
-Narayana transforms.
+Narayana transforms, and of a counterexample to the real-rootedness of fiber descent polynomials.
 
 ## Main Results
 
@@ -25,6 +25,14 @@ Narayana transforms.
 * The restricted noncrossing refinement polynomials `R^{(a),λ}_{n,k}(x)` are log-concave with no
   internal zeros for every `λ ∈ [0, 2]` (Theorem 7.1), assuming results of Brändén–Huh, Defant and
   Kreweras.
+* The permutation `π⋆ ∈ S_281`, which has 11 descents, has a fiber descent polynomial `D_{π⋆}(x)`
+  with nonreal zeros (Proposition 9.1): it has degree 269 and exactly 265 real zeros counted with
+  multiplicity, so 4 nonreal ones. This disproves the conjecture that every nonzero `D_π(x)` is
+  real-rooted; the counterexample was found by Tuong Le, Shouda Wang and Krishna Menon. This is
+  unconditional, as are its consequences: the matching polynomial `Γ_{π⋆}(z)` has nonreal zeros
+  but is still log-concave, the basis generating polynomial of the fiber matroid of `π⋆` is not
+  real-stable (it is Lorentzian, assuming Brändén–Huh's Theorem 3.10), and there is an integral
+  binary nestohedron in `ℝ^12` whose Narayana sum is not real-rooted.
 * There is an integral polytope in `ℝ^27`, with positive coordinates summing to `51`, whose
   Narayana sum is not log-concave (Proposition 9.5); it is not a generalized permutohedron.
 
@@ -68,6 +76,12 @@ they are:
 | Corollary 7.4 | `PartitionAtMostParts.isLogConcave_schurNarayanaTransform_hook`, `PartitionAtMostParts.isLogConcave_schurNarayanaTransform_two` |
 | After Corollary 7.4 | `PartitionAtMostParts.hasOnlyNegativeRoots_schurNarayanaTransform_row`, `PartitionAtMostParts.splits_schurNarayanaTransform_hook_one` |
 | Proposition 8.1 | `Matroid.isLorentzian_narayanaPolynomial`, `Matroid.isHomogeneous_narayanaPolynomial`, `Matroid.isUltraLogConcave_aeval_narayanaPolynomial`, `Matroid.splits_aeval_narayanaPolynomial` |
+| §9.1 | `List.piStar_mem_permWords`, `List.numDescents_piStar` |
+| Proposition 9.1 | `List.exists_im_ne_zero_aeval_fiberDescentPolynomial_piStar_eq_zero`, `List.fiberDescentPolynomial_piStar_ne_zero`, `List.not_splits_fiberDescentPolynomial_piStar` |
+| Proof of Proposition 9.1 | `List.natDegree_fiberDescentPolynomial_piStar`, `List.card_roots_fiberDescentPolynomial_piStar` |
+| §9.2 | `List.not_isRealStable_basisGeneratingPolynomial_of_rename_eq_fiberTopPolynomial_piStar`, `List.exists_isLaminar_isLorentzian_not_isRealStable_basisGeneratingPolynomial_piStar` |
+| Remark after Conjecture 9.3 | `List.exists_im_ne_zero_aeval_fiberMatchingPolynomial_piStar_eq_zero`, `List.fiberMatchingPolynomial_piStar_ne_zero`, `List.isLogConcave_fiberMatchingPolynomial_piStar` |
+| §9.3 | `exists_isIntegralBinaryNestohedron_im_ne_zero_aeval_finsum_latticePoints_prod_narayanaPolynomial_eq_zero` |
 | Proposition 9.5 | `exists_isIntegralPolytope_not_isLogConcave_finsum_latticePoints_prod_narayanaPolynomial` |
 | Remark after Proposition 9.5 | `not_isGeneralizedPermutohedron_nlcPolytope` |
 
@@ -93,7 +107,7 @@ table above whose statements assume it (a dash: only results of the library outs
 | `MvPolynomial.LorentzianMul` | Brändén–Huh, *Lorentzian polynomials* (2020), Theorem 2.30 and Corollary 2.32 | Thm 1.3, Thm 4.1, Cor 4.2, Lem 4.3, Thm 4.4, Thm 4.6, Cor 4.7, Ex. after Cor 4.7, Prop 4.8, Thm 5.1, Prop 5.2, End of Sec 5, Thm 7.1, Cor 7.4 |
 | `MvPolynomial.IsLorentzianClosed` | Brändén–Huh, *Lorentzian polynomials* (2020), Theorem 2.25 | Prop 3.7 |
 | `MvPolynomial.BrandenHuhSymbolTheorem` | Brändén–Huh, *Lorentzian polynomials* (2020), Theorem 3.2 | Thm 1.3, Thm 4.1, Cor 4.2, Lem 4.3, Thm 4.4, Thm 4.6, Cor 4.7, Ex. after Cor 4.7, Prop 4.8, Thm 5.1, Thm 7.1, Cor 7.4, Prop 8.1 |
-| `MvPolynomial.NormalizedSupportPolyLorentzianOfMConvex` | Brändén–Huh, *Lorentzian polynomials* (2020), Theorem 3.10 | Thm 1.1, Thm 1.2, eq. (1.4), Thm 1.3, Thm 3.4, Cor 3.6, Prop 3.7, Thm 4.1, Cor 4.2, Lem 4.3, Thm 4.4, Thm 4.6, Cor 4.7, Ex. after Cor 4.7, Prop 4.8, Thm 5.1, Prop 5.2, End of Sec 5, Thm 7.1, Cor 7.4, Prop 8.1 |
+| `MvPolynomial.NormalizedSupportPolyLorentzianOfMConvex` | Brändén–Huh, *Lorentzian polynomials* (2020), Theorem 3.10 | Thm 1.1, Thm 1.2, eq. (1.4), Thm 1.3, Thm 3.4, Cor 3.6, Prop 3.7, Thm 4.1, Cor 4.2, Lem 4.3, Thm 4.4, Thm 4.6, Cor 4.7, Ex. after Cor 4.7, Prop 4.8, Thm 5.1, Prop 5.2, End of Sec 5, Thm 7.1, Cor 7.4, Prop 8.1, §9.2 |
 | `IsRealStablePDerivClosed` | Wagner, *Multivariate stable polynomials: theory and applications* (2011), Lemma 2.4(f) | Sec 4.4, Prop 7.3, After Cor 7.4 |
 | `IsRealStableSpecializeClosed` | Wagner, *Multivariate stable polynomials: theory and applications* (2011), Lemma 2.4(d) | Sec 4.4, Prop 7.3, After Cor 7.4 |
 | `IsRealStableLimitClosed` | Hurwitz's theorem; Borcea–Brändén, *The Lee–Yang and Pólya–Schur programs. I* (2009), Theorem 1.6 | Sec 4.4 |
