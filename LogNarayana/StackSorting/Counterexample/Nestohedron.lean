@@ -191,7 +191,6 @@ theorem map_ofList_rows {b : ℕ} (hb1 : 21 ≤ b) (hb2 : b ≤ 23) (k : ℕ) :
 
 /-! ### The Narayana sum as a coefficient list -/
 
-set_option maxRecDepth 100000 in
 theorem foldr_addL_rows :
     ((List.range 4).map fun t =>
       mulL ((rows 21 6).getD (t + 3) []) ((rows 23 6).getD (3 - t) [])).foldr addL [] =
