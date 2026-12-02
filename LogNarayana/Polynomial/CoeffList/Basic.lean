@@ -16,6 +16,9 @@ so that statements about an explicit polynomial reduce to computations on its co
 
 ## Main definitions
 
+* `CoeffList.add`, `CoeffList.mul`: sum and product of coefficient lists, for given operations on
+  the coefficients.
+* `CoeffList.eval φ x l`: the value `∑ i, φ (l[i]) x^i` of a coefficient list.
 * `Polynomial.ofList l`: the polynomial with coefficient list `l`.
 
 ## Main statements
@@ -26,6 +29,72 @@ so that statements about an explicit polynomial reduce to computations on its co
 -/
 
 @[expose] public section
+
+namespace CoeffList
+
+variable {α S : Type*}
+
+/-- Coefficientwise sum of two coefficient lists, for the addition `plus` of coefficients. -/
+def add (plus : α → α → α) : List α → List α → List α
+  | [], l => l
+  | a :: l, [] => a :: l
+  | a :: l, b :: m => plus a b :: add plus l m
+
+/-- Product of two coefficient lists, for the operations `zero`, `plus`, `times` of
+coefficients. -/
+def mul (zero : α) (plus times : α → α → α) : List α → List α → List α
+  | [], _ => []
+  | a :: l, m => add plus (m.map (times a)) (zero :: mul zero plus times l m)
+
+/-- The value `∑ i, φ (l[i]) x^i` of a coefficient list `l`. -/
+noncomputable def eval [CommSemiring S] (φ : α → S) (x : S) : List α → S
+  | [] => 0
+  | a :: l => φ a + x * eval φ x l
+
+variable [CommSemiring S] (φ : α → S) (x : S)
+
+@[simp]
+theorem eval_nil : eval φ x [] = 0 := rfl
+
+@[simp]
+theorem eval_cons (a : α) (l : List α) :
+    eval φ x (a :: l) = φ a + x * eval φ x l := rfl
+
+theorem eval_add {plus : α → α → α} (hplus : ∀ a b, φ (plus a b) = φ a + φ b)
+    (l m : List α) : eval φ x (add plus l m) = eval φ x l + eval φ x m := by
+  induction l generalizing m with
+  | nil => simp [add]
+  | cons a l ih =>
+    cases m with
+    | nil => simp [add]
+    | cons b m => simp only [add, eval_cons, hplus, ih]; ring
+
+theorem eval_map_mul {times : α → α → α} (htimes : ∀ a b, φ (times a b) = φ a * φ b) (a : α)
+    (m : List α) : eval φ x (m.map (times a)) = φ a * eval φ x m := by
+  induction m with
+  | nil => simp
+  | cons b m ih => simp only [List.map_cons, eval_cons, htimes, ih]; ring
+
+theorem eval_mul {zero : α} {plus times : α → α → α} (hzero : φ zero = 0)
+    (hplus : ∀ a b, φ (plus a b) = φ a + φ b) (htimes : ∀ a b, φ (times a b) = φ a * φ b)
+    (l m : List α) :
+    eval φ x (mul zero plus times l m) = eval φ x l * eval φ x m := by
+  induction l with
+  | nil => simp [mul]
+  | cons a l ih =>
+    simp only [mul, eval_add φ x hplus, eval_map_mul φ x htimes, eval_cons, hzero, ih]
+    ring
+
+theorem eval_eq_take_add (l : List α) (k : ℕ) :
+    eval φ x l = eval φ x (l.take k) + x ^ k * eval φ x (l.drop k) := by
+  induction k generalizing l with
+  | zero => simp
+  | succ k ih =>
+    cases l with
+    | nil => simp
+    | cons a l => simp only [List.take_succ_cons, List.drop_succ_cons, eval_cons, ih l]; ring
+
+end CoeffList
 
 namespace Polynomial
 
@@ -81,6 +150,13 @@ theorem eval_ofList {R : Type*} [CommSemiring R] (x : R) (l : List R) :
   induction l with
   | nil => simp
   | cons a l ih => simp [ih]
+
+/-- `CoeffList.eval` with `φ = Nat.cast` and `x = X` is `ofList`. -/
+theorem _root_.CoeffList.eval_natCast_X {R : Type*} [CommSemiring R] (l : List ℕ) :
+    CoeffList.eval (fun n : ℕ => (n : R[X])) X l = ofList (l.map Nat.cast) := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp [CoeffList.eval_cons, ih, map_natCast]
 
 end Polynomial
 
