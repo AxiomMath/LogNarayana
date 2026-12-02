@@ -161,11 +161,12 @@ theorem isStrictAncestor_adoptableForest_piStar_iff (a b : ℕ) :
 /-- The matchings of `π⋆` are the admissible matchings of `piStarForest`. -/
 theorem fiberMatchings_piStar :
     piStar.fiberMatchings =
-      {M | IsAdmissibleMatching piStarForest.size piStarForest.parent piStarForest.markedSet M} := by
+      {M | IsAdmissibleMatching piStarForest.size piStarForest.parent piStarForest.markedSet
+        M} := by
   rw [fiberMatchings_eq_setOf_isAdmissibleMatching piStar_mem_permWords, size_piStarForest,
     markedSet_piStarForest]
   ext M
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   exact ⟨fun h => ⟨h.1, fun p hp => (isStrictAncestor_adoptableForest_piStar_iff _ _).1 (h.2 p hp),
       h.3⟩,
     fun h => ⟨h.1, fun p hp => (isStrictAncestor_adoptableForest_piStar_iff _ _).2 (h.2 p hp),
@@ -191,7 +192,7 @@ theorem fiberMatchingPolynomial_int_piStar :
         IsAdmissibleMatching piStarForest.size piStarForest.parent piStarForest.markedSet M)) := by
     rw [fiberMatchings_piStar]
     ext M
-    simp only [Set.mem_setOf_eq, Finset.coe_filter, Finset.mem_powerset]
+    simp only [Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_powerset]
     refine ⟨fun h => ⟨fun p hp => ?_, h⟩, fun h => h.2⟩
     have := h.1
     simp only [Finset.mem_product, Finset.mem_Icc]

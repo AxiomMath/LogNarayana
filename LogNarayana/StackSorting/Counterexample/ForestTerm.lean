@@ -172,7 +172,7 @@ theorem isStrictAncestor_parent_iff (F : MarkedForestTerm) (a b : ℕ) :
       split_ifs with hb <;> omega
     · have hnone : (root F).parent a = none := by
         simp only [parent, forestAdjoinRootParent]
-        rw [if_neg (by simpa using ha)]
+        rw [ite_eq_right_iff.2 fun h => absurd (Finset.mem_Icc.2 h) ha]
       refine ⟨fun h => absurd h (not_isStrictAncestor_of_eq_none hnone b), fun h => ?_⟩
       simp only [Finset.mem_Icc] at ha
       split_ifs at h <;> omega
@@ -202,7 +202,7 @@ theorem vertexWeightedOpenPairPolynomial_zero {R σ : Type*} [CommSemiring R]
   classical
   rw [vertexWeightedOpenPairPolynomial, Finset.sum_eq_single_of_mem (∅, ∅)]
   · simp [Finset.unmatchedVertices]
-  · simp only [Finset.Icc_self, Finset.mem_filter, Finset.mem_product, Finset.mem_powerset]
+  · simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_powerset]
     refine ⟨⟨Finset.empty_subset _, Finset.empty_subset _⟩, ?_⟩
     exact ⟨⟨by simp, by simp, by simp, by simp, by simp⟩, by simp, by simp, by simp, by simp⟩
   · rintro ⟨M, O⟩ h hne
@@ -222,7 +222,7 @@ theorem vertexWeightedOpenPairPolynomial_eq_openPairPoly (F : MarkedForestTerm) 
   | root F ih =>
     rw [size, parent, markedSet, vertexWeightedOpenPairPolynomial_forestAdjoinRoot
       F.isParentMap_parent F.markedSet_subset, ih, openPairPoly]
-    simp [add_comm]
+    simp
   | concat F G ihF ihG =>
     rw [size, parent, markedSet, vertexWeightedOpenPairPolynomial_forestConcat
       F.isParentMap_parent F.markedSet_subset G.isParentMap_parent G.markedSet_subset]
@@ -318,7 +318,7 @@ theorem divX_none_rename_some (g : MvPolynomial Unit ℤ) :
   · simp
   · intro u hu
     have := congrArg (fun f => f none) hu
-    simp only [Finsupp.mapDomain_notin_range _ _ (by simp : none ∉ Set.range some),
+    simp only [Finsupp.mapDomain_of_notMem_range _ _ (by simp : none ∉ Set.range some),
       Finsupp.add_apply, Finsupp.single_eq_same] at this
     omega
 
@@ -326,7 +326,7 @@ theorem divX_none_evalZT (P : List (List ℕ)) : divX none (evalZT P) = evalZT P
   cases P with
   | nil => simp [divX]
   | cons p P =>
-    show divX none (rename some (evalZ p) + X none * evalZT P) = evalZT P
+    change divX none (rename some (evalZ p) + X none * evalZT P) = evalZT P
     rw [divX_add, divX_none_rename_some, zero_add, divX_none_X_mul]
 
 theorem evalZT_rootStep (P : List (List ℕ)) :
@@ -352,7 +352,7 @@ def truncList : MarkedForestTerm → ℕ → List (List ℕ)
 theorem dvd_sub_evalZT_take (P : List (List ℕ)) (k : ℕ) :
     X none ^ k ∣ evalZT P - evalZT (P.take k) :=
   ⟨evalZT (P.drop k), by
-    show CoeffList.eval _ _ P - _ = _
+    change CoeffList.eval _ _ P - _ = _
     rw [CoeffList.eval_eq_take_add _ _ P k]; ring⟩
 
 /-- The truncated list recurrence agrees with `openPairPoly` below `t^k`. -/
