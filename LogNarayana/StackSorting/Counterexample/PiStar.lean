@@ -223,9 +223,110 @@ public theorem fiberMatchingPolynomial_piStar (R : Type*) [CommSemiring R] :
   rw [← map_fiberMatchingPolynomial (Nat.castRingHom R), hℕ, map_ofList]
   rfl
 
+/-- For `π ∈ S_n`, `D_π = ∑_{j < n} γ_j x^j (1 + x)^{n - 1 - 2j}`, where `γ_j` is the
+coefficient of `z^j` in `Γ_π`. -/
+theorem fiberDescentPolynomial_eq_sum_coeff_fiberMatchingPolynomial {n : ℕ} (hn : 1 ≤ n)
+    {π : List ℕ} (hπ : π ∈ permWords n) :
+    π.fiberDescentPolynomial ℕ = ∑ j ∈ Finset.range n,
+      (π.fiberMatchingPolynomial ℕ).coeff j • ((X : ℕ[X]) ^ j * (1 + X) ^ (n - 1 - 2 * j)) := by
+  classical
+  rw [fiberDescentPolynomial_eq_finsum_fiberMatchings ℕ hn hπ, fiberMatchingPolynomial,
+    finsum_mem_eq_finite_toFinset_sum _ (fiberMatchings_finite π),
+    finsum_mem_eq_finite_toFinset_sum _ (fiberMatchings_finite π)]
+  set S := (fiberMatchings_finite π).toFinset
+  have hmaps : ∀ M ∈ S, M.card ∈ Finset.range n := by
+    intro M hM
+    have hc := ((Set.Finite.mem_toFinset _).1 hM).1.card_unmatchedVertices_add_two_mul_card
+    rw [hπ.2.1] at hc
+    exact Finset.mem_range.2 (by omega)
+  rw [← Finset.sum_fiberwise_of_maps_to hmaps]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [finsetSum_coeff]
+  simp only [coeff_X_pow]
+  rw [Finset.sum_boole, Finset.sum_congr rfl fun M hM => by rw [(Finset.mem_filter.1 hM).2],
+    Finset.sum_const]
+  congr 1
+  simp only [Nat.cast_id]
+  congr 1
+  ext M
+  simp [eq_comm]
+
+/-- The homogeneous Horner scheme for `Y = (1 + X)^2`: for a coefficient list `l`, the pair
+`(∑_j l_j X^j Y^{|l| - 1 - j}, Y^{|l|})` of coefficient lists. -/
+def homogHorner : List ℕ → List ℕ × List ℕ
+  | [] => ([], [1])
+  | a :: l =>
+    ((CoeffList.add (· + ·) ((homogHorner l).2.map (a * ·)) (0 :: (homogHorner l).1)),
+      mulZ [1, 2, 1] (homogHorner l).2)
+
+theorem eval_homogHorner (l : List ℕ) :
+    CoeffList.eval (fun n : ℕ => (n : ℕ[X])) X (homogHorner l).1 =
+        ∑ j ∈ Finset.range l.length,
+          (l.getD j 0 : ℕ[X]) * X ^ j * ((1 + X) ^ 2) ^ (l.length - 1 - j) ∧
+      CoeffList.eval (fun n : ℕ => (n : ℕ[X])) X (homogHorner l).2 = ((1 + X) ^ 2) ^ l.length := by
+  have hadd : ∀ a b : ℕ, ((a + b : ℕ) : ℕ[X]) = a + b := fun a b => by push_cast; rfl
+  have hmul : ∀ a b : ℕ, ((a * b : ℕ) : ℕ[X]) = a * b := fun a b => by push_cast; rfl
+  induction l with
+  | nil => simp [homogHorner]
+  | cons a l ih =>
+    obtain ⟨ih1, ih2⟩ := ih
+    refine ⟨?_, ?_⟩
+    · simp only [homogHorner]
+      rw [CoeffList.eval_add _ _ hadd, CoeffList.eval_map_mul _ _ hmul, CoeffList.eval_cons, ih1,
+        ih2, List.length_cons, Finset.sum_range_succ', Finset.mul_sum]
+      simp only [List.getD_cons_succ, List.getD_cons_zero, Nat.cast_zero, zero_add, pow_zero,
+        mul_one, Nat.add_sub_cancel]
+      rw [add_comm]
+      congr 1
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [show l.length - (j + 1) = l.length - 1 - j by omega]
+      ring
+    · simp only [homogHorner]
+      rw [CoeffList.eval_mul _ _ (by simp) hadd hmul, ih2]
+      simp [pow_succ]
+      ring
+
+/-- Padding a coefficient list with zeros does not change its polynomial. -/
+theorem ofList_append_replicate_zero {R : Type*} [Semiring R] (l : List R) (k : ℕ) :
+    ofList (l ++ List.replicate k 0) = ofList l := by
+  induction l with
+  | nil =>
+    rw [List.nil_append]
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [List.replicate_succ, ofList_cons, ih]; simp
+  | cons a l ih => simp [ih]
+
+theorem homogHorner_gammaPiStar :
+    (homogHorner gammaPiStar).1 = descentPiStar ++ List.replicate 11 0 := by
+  decide +kernel
+
+/-- `D_π` over `S` is the image of `D_π` over `R` under a ring homomorphism `R → S`. -/
+theorem map_fiberDescentPolynomial {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S)
+    (π : List ℕ) : (π.fiberDescentPolynomial R).map f = π.fiberDescentPolynomial S := by
+  simp [fiberDescentPolynomial, Polynomial.map_sum]
+
 /-- The fiber descent polynomial of `π⋆` has coefficient list `descentPiStar`. -/
 public theorem fiberDescentPolynomial_piStar (R : Type*) [CommSemiring R] :
     piStar.fiberDescentPolynomial R = ofList (descentPiStar.map (Nat.cast : ℕ → R)) := by
-  sorry
+  have hid : ∀ l : List ℕ, l.map (Nat.cast : ℕ → ℕ) = l := fun l => List.map_id' l
+  have hℕ : piStar.fiberDescentPolynomial ℕ = ofList descentPiStar := by
+    rw [fiberDescentPolynomial_eq_sum_coeff_fiberMatchingPolynomial (by norm_num)
+      piStar_mem_permWords, fiberMatchingPolynomial_piStar, ← ofList_append_replicate_zero
+      descentPiStar 11, ← homogHorner_gammaPiStar]
+    have h := (eval_homogHorner gammaPiStar).1
+    rw [CoeffList.eval_natCast_X, hid] at h
+    rw [h, show gammaPiStar.length = 141 by decide +kernel, ← Finset.sum_range_add_sum_Ico _
+      (show 141 ≤ 281 by norm_num)]
+    rw [Finset.sum_eq_zero (s := Finset.Ico 141 281) fun j hj => ?_, add_zero]
+    · refine Finset.sum_congr rfl fun j hj => ?_
+      rw [coeff_ofList, hid, nsmul_eq_mul, ← pow_mul,
+        show 2 * (141 - 1 - j) = 281 - 1 - 2 * j by have := Finset.mem_range.1 hj; omega,
+        mul_assoc]
+    · rw [coeff_ofList, hid, List.getD_eq_default _ _ (by
+        rw [show gammaPiStar.length = 141 by decide +kernel]; exact (Finset.mem_Ico.1 hj).1),
+        zero_smul]
+  rw [← map_fiberDescentPolynomial (Nat.castRingHom R), hℕ, map_ofList]
+  rfl
 
 end List
