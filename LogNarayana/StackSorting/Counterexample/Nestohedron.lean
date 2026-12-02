@@ -31,36 +31,22 @@ namespace NestohedronCounterexample
 /-! ### Polynomial arithmetic on coefficient lists -/
 
 /-- Coefficientwise sum of two coefficient lists. -/
-def addL : List ℕ → List ℕ → List ℕ
-  | [], m => m
-  | a :: l, [] => a :: l
-  | a :: l, b :: m => (a + b) :: addL l m
+abbrev addL : List ℕ → List ℕ → List ℕ := CoeffList.add (· + ·)
 
 /-- Product of two coefficient lists. -/
-def mulL : List ℕ → List ℕ → List ℕ
-  | [], _ => []
-  | a :: l, m => addL (m.map (a * ·)) (0 :: mulL l m)
+abbrev mulL : List ℕ → List ℕ → List ℕ := CoeffList.mul 0 (· + ·) (· * ·)
 
-theorem ofList_addL : ∀ l m : List ℕ, (ofList (addL l m) : ℕ[X]) = ofList l + ofList m
-  | [], m => by simp [addL]
-  | a :: l, [] => by simp [addL]
-  | a :: l, b :: m => by
-    simp only [addL, ofList_cons, ofList_addL l m, C_add]
-    ring
+theorem map_natCast_id (l : List ℕ) : l.map (Nat.cast : ℕ → ℕ) = l :=
+  List.map_id l
 
-theorem ofList_map_mul (a : ℕ) :
-    ∀ m : List ℕ, (ofList (m.map (a * ·)) : ℕ[X]) = C a * ofList m
-  | [] => by simp
-  | b :: m => by
-    simp only [List.map_cons, ofList_cons, ofList_map_mul a m, C_mul]
-    ring
+theorem ofList_addL (l m : List ℕ) : (ofList (addL l m) : ℕ[X]) = ofList l + ofList m := by
+  simpa only [CoeffList.eval_natCast_X, map_natCast_id] using
+    CoeffList.eval_add (fun n : ℕ => (n : ℕ[X])) X (fun a b => Nat.cast_add a b) l m
 
-theorem ofList_mulL : ∀ l m : List ℕ, (ofList (mulL l m) : ℕ[X]) = ofList l * ofList m
-  | [], m => by simp [mulL]
-  | a :: l, m => by
-    simp only [mulL, ofList_addL, ofList_map_mul, ofList_cons, ofList_mulL l m, map_zero,
-      zero_add]
-    ring
+theorem ofList_mulL (l m : List ℕ) : (ofList (mulL l m) : ℕ[X]) = ofList l * ofList m := by
+  simpa only [CoeffList.eval_natCast_X, map_natCast_id] using
+    CoeffList.eval_mul (fun n : ℕ => (n : ℕ[X])) X Nat.cast_zero (fun a b => Nat.cast_add a b)
+      (fun a b => Nat.cast_mul a b) l m
 
 theorem ofList_foldr_addL :
     ∀ L : List (List ℕ), (ofList (L.foldr addL []) : ℕ[X]) = (L.map ofList).sum
