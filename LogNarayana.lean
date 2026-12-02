@@ -65,6 +65,7 @@ public import LogNarayana.Noncrossing.RestrictedRefinement.Basic
 public import LogNarayana.Noncrossing.RestrictedRefinement.Defs
 public import LogNarayana.Noncrossing.SchurTransform.Basic
 public import LogNarayana.Noncrossing.SchurTransform.Defs
+public import LogNarayana.Polynomial.CoeffList.Basic
 public import LogNarayana.Polynomial.LogConcave.Basic
 public import LogNarayana.Polynomial.LogConcave.Defs
 public import LogNarayana.Polynomial.RealStable.Basic
@@ -73,6 +74,14 @@ public import LogNarayana.PowerSeries.LagrangeInversion
 public import LogNarayana.SanityChecks
 public import LogNarayana.StackSorting.AdoptableForest.Basic
 public import LogNarayana.StackSorting.AdoptableForest.Defs
+public import LogNarayana.StackSorting.Counterexample.Basic
+public import LogNarayana.StackSorting.Counterexample.Data
+public import LogNarayana.StackSorting.Counterexample.FiberMatroid
+public import LogNarayana.StackSorting.Counterexample.ForestTerm
+public import LogNarayana.StackSorting.Counterexample.Laguerre
+public import LogNarayana.StackSorting.Counterexample.Nestohedron
+public import LogNarayana.StackSorting.Counterexample.PiStar
+public import LogNarayana.StackSorting.Counterexample.RealRoots
 public import LogNarayana.StackSorting.Descents.Basic
 public import LogNarayana.StackSorting.Descents.Defs
 public import LogNarayana.StackSorting.FiberMatroid.Basic
