@@ -82,16 +82,16 @@ theorem narayanaPolynomial_eq_map_ofList_narL {q : ℕ} (hq : 0 < q)
   have hchoose : ∀ j, j ≤ q → chooseF q j = q.choose j := fun j hj =>
     (Nat.choose_eq_factorial_div_factorial hj).symm
   ext n
-  rw [narayanaPolynomial, if_neg hq.ne', coeff_map, coeff_ofList, finsetSum_coeff]
+  rw [narayanaPolynomial, ite_eq_right hq.ne', coeff_map, coeff_ofList, finsetSum_coeff]
   simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
     Finset.mem_Icc, narL, List.getD_eq_getElem?_getD, List.getElem?_map]
   by_cases hn : 1 ≤ n ∧ n ≤ q
-  · rw [if_pos hn, List.getElem?_range (by omega)]
-    simp only [Option.map_some, Option.getD_some, if_neg (show n ≠ 0 by omega)]
+  · rw [ite_eq_left hn, List.getElem?_range (by omega)]
+    simp only [Option.map_some, Option.getD_some, ite_eq_right (show n ≠ 0 by omega)]
     rw [eq_natCast, Nat.cast_div (hdvd n hn.1 hn.2) (by exact_mod_cast hq.ne'), Nat.cast_mul,
       hchoose n hn.2, hchoose (n - 1) (by omega)]
     field_simp
-  · rw [if_neg hn]
+  · rw [ite_eq_right hn]
     by_cases h0 : n = 0
     · subst h0
       simp
@@ -118,22 +118,22 @@ theorem sum_antidiagonalTuple_succ {M : Type*} [AddCommMonoid M] (k s : ℕ)
   refine Finset.sum_nbij' (fun x => ⟨(x 0, s - x 0), Fin.tail x⟩)
     (fun p => Fin.cons p.1.1 p.2) ?_ ?_ ?_ ?_ ?_
   · intro x hx
-    simp only [Finset.mem_coe, Nat.mem_antidiagonalTuple, Fin.sum_univ_succ] at hx
-    simp only [Finset.mem_coe, Finset.mem_sigma, HasAntidiagonal.mem_antidiagonal,
+    simp only [Nat.mem_antidiagonalTuple, Fin.sum_univ_succ] at hx
+    simp only [Finset.mem_sigma, HasAntidiagonal.mem_antidiagonal,
       Nat.mem_antidiagonalTuple]
     refine ⟨by omega, ?_⟩
     simp only [Fin.tail]
     omega
   · rintro ⟨⟨a, t⟩, y⟩ hp
-    simp only [Finset.mem_coe, Finset.mem_sigma, HasAntidiagonal.mem_antidiagonal,
+    simp only [Finset.mem_sigma, HasAntidiagonal.mem_antidiagonal,
       Nat.mem_antidiagonalTuple] at hp
-    simp only [Finset.mem_coe, Nat.mem_antidiagonalTuple, Fin.sum_univ_succ, Fin.cons_zero,
+    simp only [Nat.mem_antidiagonalTuple, Fin.sum_univ_succ, Fin.cons_zero,
       Fin.cons_succ]
     omega
   · intro x _
     simp
   · rintro ⟨⟨a, t⟩, y⟩ hp
-    simp only [Finset.mem_coe, Finset.mem_sigma, HasAntidiagonal.mem_antidiagonal,
+    simp only [Finset.mem_sigma, HasAntidiagonal.mem_antidiagonal,
       Nat.mem_antidiagonalTuple] at hp
     have ht : s - a = t := by omega
     subst ht
@@ -226,7 +226,7 @@ theorem mem_coordSimplex_iff (J : Finset ι) (v : ι → ℝ) :
         rw [Pi.single_apply]
         split_ifs <;> norm_num
       · dsimp only
-        rw [Pi.single_apply, if_neg]
+        rw [Pi.single_apply, ite_eq_right]
         rintro rfl
         exact hi hj
       · simp
@@ -369,7 +369,7 @@ theorem nestoP_eq :
     decide +kernel
   have hsing : ∀ i : Fin 12, dilation {i} = baseN i := by
     intro i
-    rw [dilation, if_neg (hne i), hb i]
+    rw [dilation, ite_eq_right (hne i), hb i]
     split_ifs <;> norm_num
   have hl : dilation intervalLow = 3 := by simp [dilation]
   have ha : dilation intervalAll = 3 := by simp [dilation]
@@ -410,7 +410,7 @@ theorem add_base_mem_nestoP {d : Fin 12 → ℝ} (hd : ∀ i, 0 ≤ d i) (hsum :
   rw [nestoP_eq]
   refine Set.mem_add.2 ⟨u, ?_, d - u + base, Set.mem_add.2 ⟨d - u, ?_, base, rfl, rfl⟩, ?_⟩
   · rw [mem_smul_coordSimplex_iff _ (by norm_num)]
-    refine ⟨fun i => ?_, fun i hi => by simp only [hu, if_neg hi], hsu⟩
+    refine ⟨fun i => ?_, fun i hi => by simp only [hu, ite_eq_right hi], hsu⟩
     simp only [hu]
     split_ifs
     · exact mul_nonneg (by positivity) (hd i)
@@ -452,4 +452,159 @@ theorem extremePoints_nestoP_subset : nestoP.extremePoints ℝ ⊆ nestoP.lattic
   simp only [Pi.add_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul, base]
   split_ifs <;> push_cast <;> ring
 
+/-! ### Lattice points -/
+
+theorem fin12_cases (i : Fin 12) :
+    (∃ j : Fin 6, i = Fin.castAdd 6 j) ∨ ∃ j : Fin 6, i = Fin.natAdd 6 j := by
+  revert i
+  decide +kernel
+
+theorem sum_intervalLow (f : Fin 12 → ℝ) :
+    ∑ i ∈ intervalLow, f i = ∑ j : Fin 6, f (Fin.castAdd 6 j) := by
+  have h : intervalLow = Finset.univ.map (Fin.castAddEmb 6) := by decide +kernel
+  rw [h, Finset.sum_map]
+  rfl
+
+/-- The pairs `(β, γ) ∈ ℕ^6 × ℕ^6` with `|β| + |γ| = 6` and `|β| ≥ 3`. -/
+def latticeIndex : Finset ((Fin 6 → ℕ) × (Fin 6 → ℕ)) :=
+  (Finset.Icc 3 6).biUnion fun s => Nat.antidiagonalTuple 6 s ×ˢ Nat.antidiagonalTuple 6 (6 - s)
+
+/-- The lattice point `(21^6, 23^6) + (β, γ)`. -/
+noncomputable def latticeMap (p : (Fin 6 → ℕ) × (Fin 6 → ℕ)) : Fin 12 → ℝ :=
+  fun i => ((Fin.append (fun j => 21 + p.1 j) (fun j => 23 + p.2 j) i : ℕ) : ℝ)
+
+theorem latticeMap_eq (p : (Fin 6 → ℕ) × (Fin 6 → ℕ)) :
+    latticeMap p = (fun i => ((Fin.append p.1 p.2 i : ℕ) : ℝ)) + base := by
+  ext i
+  rcases fin12_cases i with ⟨j, rfl⟩ | ⟨j, rfl⟩ <;>
+    simp only [latticeMap, base, baseN, Pi.add_apply, Fin.append_left, Fin.append_right] <;>
+    push_cast <;> ring
+
+theorem latticeMap_injective : Function.Injective latticeMap := by
+  intro p p' h
+  refine Prod.ext (funext fun j => ?_) (funext fun j => ?_)
+  · have := congrFun h (Fin.castAdd 6 j)
+    simp only [latticeMap, Fin.append_left, Nat.cast_inj] at this
+    omega
+  · have := congrFun h (Fin.natAdd 6 j)
+    simp only [latticeMap, Fin.append_right, Nat.cast_inj] at this
+    omega
+
+set_option maxRecDepth 20000 in
+theorem latticePoints_nestoP : nestoP.latticePoints = ↑(latticeIndex.image latticeMap) := by
+  ext v
+  simp only [Set.mem_ofPred_eq, Finset.coe_image, Set.mem_image, Finset.mem_coe]
+  constructor
+  · rintro ⟨hv, hint⟩
+    choose m hm using hint
+    obtain ⟨u, w, hu0, hulow, hu, hw0, hw, rfl⟩ := exists_of_mem_nestoP hv
+    set α : Fin 12 → ℕ := fun i => (m i - baseN i).toNat with hαdef
+    have hα : ∀ i, (α i : ℝ) = u i + w i := by
+      intro i
+      have hvi := hm i
+      simp only [Pi.add_apply, base] at hvi
+      have hnn : (0 : ℤ) ≤ m i - baseN i := by
+        have : (0 : ℝ) ≤ ((m i - baseN i : ℤ) : ℝ) := by
+          push_cast
+          linarith [hu0 i, hw0 i]
+        exact_mod_cast this
+      have h1 : ((α i : ℕ) : ℤ) = m i - baseN i := Int.toNat_of_nonneg hnn
+      have h2 : ((α i : ℕ) : ℝ) = (m i : ℝ) - baseN i := by
+        rw [← Int.cast_natCast, h1]
+        push_cast
+        ring
+      linarith
+    have hsplit := Fin.sum_univ_add (a := 6) (b := 6) fun i => (α i : ℝ)
+    have hall : (∑ j : Fin 6, (α (Fin.castAdd 6 j) : ℝ)) +
+        ∑ j : Fin 6, (α (Fin.natAdd 6 j) : ℝ) = 6 := by
+      rw [← hsplit]
+      simp only [hα, Finset.sum_add_distrib, hu, hw]
+      norm_num
+    have hlow : (3 : ℝ) ≤ ∑ j : Fin 6, (α (Fin.castAdd 6 j) : ℝ) := by
+      rw [← sum_intervalLow fun i => (α i : ℝ)]
+      simp only [hα, Finset.sum_add_distrib]
+      have hul : ∑ i ∈ intervalLow, u i = 3 := by
+        rw [← hu]
+        exact Finset.sum_subset (Finset.subset_univ _) fun i _ hi => hulow i hi
+      have hwl : 0 ≤ ∑ i ∈ intervalLow, w i := Finset.sum_nonneg fun i _ => hw0 i
+      linarith
+    have hallN : (∑ j : Fin 6, α (Fin.castAdd 6 j)) + ∑ j : Fin 6, α (Fin.natAdd 6 j) = 6 := by
+      exact_mod_cast hall
+    have hlowN : 3 ≤ ∑ j : Fin 6, α (Fin.castAdd 6 j) := by exact_mod_cast hlow
+    refine ⟨(fun j => α (Fin.castAdd 6 j), fun j => α (Fin.natAdd 6 j)), ?_, ?_⟩
+    · rw [latticeIndex, Finset.mem_biUnion]
+      refine ⟨∑ j : Fin 6, α (Fin.castAdd 6 j), Finset.mem_Icc.2 ⟨hlowN, by omega⟩, ?_⟩
+      simp only [Finset.mem_product, Nat.mem_antidiagonalTuple]
+      exact ⟨trivial, Nat.eq_sub_of_add_eq' hallN⟩
+    · rw [latticeMap_eq]
+      ext i
+      have key : Fin.append (fun j => α (Fin.castAdd 6 j)) (fun j => α (Fin.natAdd 6 j)) i =
+          α i := by
+        rcases fin12_cases i with ⟨j, rfl⟩ | ⟨j, rfl⟩ <;>
+          simp only [Fin.append_left, Fin.append_right]
+      simp only [Pi.add_apply, key, hα]
+      ring
+  · rintro ⟨p, hp, rfl⟩
+    refine ⟨?_, fun i =>
+      ⟨(Fin.append (fun j => 21 + p.1 j) (fun j => 23 + p.2 j) i : ℕ), Int.cast_natCast _⟩⟩
+    rw [latticeIndex, Finset.mem_biUnion] at hp
+    obtain ⟨s, hs, hp⟩ := hp
+    simp only [Finset.mem_product, Nat.mem_antidiagonalTuple] at hp
+    rw [Finset.mem_Icc] at hs
+    rw [latticeMap_eq]
+    have hsplit := Fin.sum_univ_add (a := 6) (b := 6) fun i => ((Fin.append p.1 p.2 i : ℕ) : ℝ)
+    simp only [Fin.append_left, Fin.append_right] at hsplit
+    apply add_base_mem_nestoP
+    · exact fun i => Nat.cast_nonneg _
+    · rw [hsplit, ← Nat.cast_sum, ← Nat.cast_sum, hp.1, hp.2]
+      have : s + (6 - s) = 6 := by omega
+      exact_mod_cast this
+    · rw [sum_intervalLow]
+      simp only [Fin.append_left]
+      rw [← Nat.cast_sum, hp.1]
+      exact_mod_cast hs.1
+
+/-! ### The Narayana sum -/
+
+theorem finsum_latticePoints_nestoP :
+    ∑ᶠ q ∈ nestoP.latticePoints, ∏ i, narayanaPolynomial ⌊q i⌋₊ =
+      X * piStar.fiberDescentPolynomial ℝ := by
+  have hdisj : (Finset.Icc 3 6 : Set ℕ).PairwiseDisjoint fun s =>
+      Nat.antidiagonalTuple 6 s ×ˢ Nat.antidiagonalTuple 6 (6 - s) := by
+    intro s _ s' _ hss'
+    rw [Function.onFun, Finset.disjoint_left]
+    intro p hp hp'
+    rw [Finset.mem_product, Nat.mem_antidiagonalTuple] at hp hp'
+    exact hss' (hp.1.symm.trans hp'.1)
+  have hterm : ∀ p : (Fin 6 → ℕ) × (Fin 6 → ℕ), ∏ i, narayanaPolynomial ⌊latticeMap p i⌋₊ =
+      (∏ j, narayanaPolynomial (21 + p.1 j)) * ∏ j, narayanaPolynomial (23 + p.2 j) := by
+    intro p
+    simp only [latticeMap, Nat.floor_natCast]
+    rw [Fin.prod_univ_add (a := 6) (b := 6)]
+    simp only [Fin.append_left, Fin.append_right]
+  rw [latticePoints_nestoP, finsum_mem_coe_finset,
+    Finset.sum_image fun p _ p' _ h => latticeMap_injective h, latticeIndex,
+    Finset.sum_biUnion hdisj]
+  simp_rw [hterm, Finset.sum_product, ← Finset.sum_mul_sum]
+  rw [List.fiberDescentPolynomial_piStar, ← Nat.coe_castRingHom, ← map_ofList, ← Polynomial.map_X
+    (Nat.castRingHom ℝ), ← Polynomial.map_mul, ← sum_rows_eq, Polynomial.map_sum]
+  refine Finset.sum_congr rfl fun s hs => ?_
+  rw [Finset.mem_Icc] at hs
+  rw [Polynomial.map_mul, map_ofList_rows (by norm_num) (by norm_num) 6 s (by omega),
+    map_ofList_rows (by norm_num) (by norm_num) 6 (6 - s) (by omega)]
+
 end NestohedronCounterexample
+
+set_option linter.style.longLine false in
+open NestohedronCounterexample in
+/-- **§9.3.** There is an integral binary nestohedron `P ⊆ ℝ_{>0}^{12}` whose Narayana sum
+`∑_{q ∈ P ∩ ℤ^12} ∏_i N_{q_i}(x)` has a nonreal zero. -/
+public theorem
+    exists_isIntegralBinaryNestohedron_im_ne_zero_aeval_finsum_latticePoints_prod_narayanaPolynomial_eq_zero :
+    ∃ P : Set (Fin 12 → ℝ), IsIntegralBinaryNestohedron ℝ P ∧ (∀ q ∈ P, ∀ i, 0 < q i) ∧
+      ∃ z : ℂ, z.im ≠ 0 ∧
+        aeval z (∑ᶠ q ∈ P.latticePoints, ∏ i, narayanaPolynomial ⌊q i⌋₊) = 0 := by
+  refine ⟨nestoP, ⟨⟨buildingSet, isBinaryBuildingSet_buildingSet, dilation, dilation_pos, rfl⟩,
+    extremePoints_nestoP_subset⟩, positive_of_mem_nestoP, ?_⟩
+  obtain ⟨z, hz, h0⟩ := List.exists_im_ne_zero_aeval_fiberDescentPolynomial_piStar_eq_zero
+  exact ⟨z, hz, by rw [finsum_latticePoints_nestoP, map_mul, h0, mul_zero]⟩
