@@ -28,7 +28,7 @@ Narayana transforms, and of a counterexample to the real-rootedness of fiber des
 * The permutation `π⋆ ∈ S_281`, which has 11 descents, has a fiber descent polynomial `D_{π⋆}(x)`
   with nonreal zeros (Proposition 9.1): it has degree 269 and exactly 265 real zeros counted with
   multiplicity, so 4 nonreal ones. This disproves the conjecture that every nonzero `D_π(x)` is
-  real-rooted; the counterexample was found by Tuong Le, Shouda Wang and Krishna Menon. This is
+  real-rooted; see Section 9.1 of the paper for how the counterexample was found. This is
   unconditional, as are its consequences: the matching polynomial `Γ_{π⋆}(z)` has nonreal zeros
   but is still log-concave, the basis generating polynomial of the fiber matroid of `π⋆` is not
   real-stable (it is Lorentzian, assuming Brändén–Huh's Theorem 3.10), and there is an integral
