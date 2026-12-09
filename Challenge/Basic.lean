@@ -2098,6 +2098,24 @@ end
 
 section
 
+/-- The permutation `π⋆ ∈ S_281` with one-line notation
+`ι_{249,269} ι_{228,248} 270 ι_{207,227} 271 ι_{186,206} 272 ι_{165,185} 273 ι_{144,164}`
+`ι_{274,277} ι_{116,138} ι_{93,115} 139 ι_{70,92} 140 ι_{47,69} 141 ι_{24,46} 142 ι_{1,23} 143`
+`ι_{278,281}`, where `ι_{a,b} = a (a+1) ⋯ b = List.range' a (b - a + 1)`. -/
+@[expose]
+public def piStar : List ℕ :=
+  List.range' 249 (269 - 249 + 1) ++ List.range' 228 (248 - 228 + 1) ++ [270] ++
+    List.range' 207 (227 - 207 + 1) ++ [271] ++ List.range' 186 (206 - 186 + 1) ++ [272] ++
+    List.range' 165 (185 - 165 + 1) ++ [273] ++ List.range' 144 (164 - 144 + 1) ++
+    List.range' 274 (277 - 274 + 1) ++ List.range' 116 (138 - 116 + 1) ++
+    List.range' 93 (115 - 93 + 1) ++ [139] ++ List.range' 70 (92 - 70 + 1) ++ [140] ++
+    List.range' 47 (69 - 47 + 1) ++ [141] ++ List.range' 24 (46 - 24 + 1) ++ [142] ++
+    List.range' 1 (23 - 1 + 1) ++ [143] ++ List.range' 278 (281 - 278 + 1)
+
+end
+
+section
+
 open Finset
 
 namespace Polynomial
@@ -3600,5 +3618,109 @@ public theorem
   sorry
 
 end PartitionAtMostParts
+
+end
+
+section
+
+namespace List
+
+open Polynomial
+
+/-- **§9.1.** The permutation `π⋆` is a permutation of `[281]`, that is, `π⋆ ∈ S_281`. -/
+public theorem _root_.LogNarayana.Challenge.List.piStar_mem_permWords :
+    piStar ∈ permWords 281 :=
+  sorry
+
+/-- **§9.1.** The permutation `π⋆` has `11` descents. -/
+public theorem _root_.LogNarayana.Challenge.List.numDescents_piStar :
+    piStar.numDescents = 11 :=
+  sorry
+
+/-- **Proposition 9.1.** The fiber descent polynomial `D_{π⋆}(x)` has a nonreal zero. -/
+public theorem
+    _root_.LogNarayana.Challenge.List.exists_im_ne_zero_aeval_fiberDescentPolynomial_piStar_eq_zero :
+    ∃ z : ℂ, z.im ≠ 0 ∧ aeval z (piStar.fiberDescentPolynomial ℝ) = 0 :=
+  sorry
+
+/-- **Proposition 9.1.** The fiber descent polynomial `D_{π⋆}(x)` is nonzero. -/
+public theorem _root_.LogNarayana.Challenge.List.fiberDescentPolynomial_piStar_ne_zero :
+    piStar.fiberDescentPolynomial ℝ ≠ 0 :=
+  sorry
+
+/-- **Proposition 9.1.** The fiber descent polynomial `D_{π⋆}(x)` is not real-rooted. -/
+public theorem _root_.LogNarayana.Challenge.List.not_splits_fiberDescentPolynomial_piStar :
+    ¬ (piStar.fiberDescentPolynomial ℝ).Splits :=
+  sorry
+
+/-- **Proof of Proposition 9.1.** The fiber descent polynomial `D_{π⋆}(x)` has degree `269`. -/
+public theorem _root_.LogNarayana.Challenge.List.natDegree_fiberDescentPolynomial_piStar :
+    (piStar.fiberDescentPolynomial ℝ).natDegree = 269 :=
+  sorry
+
+/-- **Proof of Proposition 9.1.** The fiber descent polynomial `D_{π⋆}(x)` has exactly `265` real
+zeros, counted with multiplicity. -/
+public theorem _root_.LogNarayana.Challenge.List.card_roots_fiberDescentPolynomial_piStar :
+    (piStar.fiberDescentPolynomial ℝ).roots.card = 265 :=
+  sorry
+
+open MvPolynomial in
+/-- **§9.2.** No matroid on `{x, y} × [281]` whose basis generating polynomial is the fiber top
+polynomial `𝒟_{π⋆}` has a real-stable basis generating polynomial. -/
+public theorem
+    _root_.LogNarayana.Challenge.List.not_isRealStable_basisGeneratingPolynomial_of_rename_eq_fiberTopPolynomial_piStar
+    (M : Matroid ↥(Finset.univ ×ˢ Finset.Icc 1 281 : Finset (Bool × ℕ)))
+    (hM : rename Subtype.val (M.basisGeneratingPolynomial ℝ) = fiberTopPolynomial ℝ piStar) :
+    ¬ (M.basisGeneratingPolynomial ℝ).IsRealStable :=
+  sorry
+
+open MvPolynomial in
+/-- **§9.2.** Given the Brändén–Huh theorem on M-convex sets, the fiber matroid of `π⋆`, a laminar
+matroid on `{x, y} × [281]` whose basis generating polynomial is `𝒟_{π⋆}`, has a basis generating
+polynomial that is Lorentzian but not real-stable. -/
+public theorem
+    _root_.LogNarayana.Challenge.List.exists_isLaminar_isLorentzian_not_isRealStable_basisGeneratingPolynomial_piStar
+    (hBH : NormalizedSupportPolyLorentzianOfMConvex
+      ↥(Finset.univ ×ˢ Finset.Icc 1 281 : Finset (Bool × ℕ))) :
+    ∃ M : Matroid ↥(Finset.univ ×ˢ Finset.Icc 1 281 : Finset (Bool × ℕ)),
+      M.E = Set.univ ∧ M.IsLaminar ∧
+      rename Subtype.val (M.basisGeneratingPolynomial ℝ) = fiberTopPolynomial ℝ piStar ∧
+      (M.basisGeneratingPolynomial ℝ).IsLorentzian ∧
+      ¬ (M.basisGeneratingPolynomial ℝ).IsRealStable :=
+  sorry
+
+/-- **Remark after Conjecture 9.3.** The matching polynomial `Γ_{π⋆}(z)` has a nonreal zero. -/
+public theorem
+    _root_.LogNarayana.Challenge.List.exists_im_ne_zero_aeval_fiberMatchingPolynomial_piStar_eq_zero :
+    ∃ z : ℂ, z.im ≠ 0 ∧ aeval z (piStar.fiberMatchingPolynomial ℝ) = 0 :=
+  sorry
+
+/-- **Remark after Conjecture 9.3.** The matching polynomial `Γ_{π⋆}(z)` is nonzero. -/
+public theorem _root_.LogNarayana.Challenge.List.fiberMatchingPolynomial_piStar_ne_zero :
+    piStar.fiberMatchingPolynomial ℝ ≠ 0 :=
+  sorry
+
+/-- **Remark after Conjecture 9.3.** The coefficients of `Γ_{π⋆}(z)` satisfy the log-concavity
+inequalities. -/
+public theorem _root_.LogNarayana.Challenge.List.isLogConcave_fiberMatchingPolynomial_piStar :
+    (piStar.fiberMatchingPolynomial ℝ).IsLogConcave :=
+  sorry
+
+end List
+
+end
+
+section
+
+open Polynomial
+
+/-- **§9.3.** There is an integral binary nestohedron `P ⊆ ℝ_{>0}^{12}` such that
+`∑_{q ∈ P ∩ ℤ^12} ∏_i N_{q_i}(x)` has a nonreal zero. -/
+public theorem
+    _root_.LogNarayana.Challenge.exists_isIntegralBinaryNestohedron_im_ne_zero_aeval_finsum_latticePoints_prod_narayanaPolynomial_eq_zero :
+    ∃ P : Set (Fin 12 → ℝ), IsIntegralBinaryNestohedron ℝ P ∧ (∀ q ∈ P, ∀ i, 0 < q i) ∧
+      ∃ z : ℂ, z.im ≠ 0 ∧
+        aeval z (∑ᶠ q ∈ P.latticePoints, ∏ i, narayanaPolynomial ⌊q i⌋₊) = 0 :=
+  sorry
 
 end

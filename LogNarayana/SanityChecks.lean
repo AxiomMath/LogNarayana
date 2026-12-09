@@ -10,6 +10,7 @@ public import LogNarayana.AuxiliaryDefinitions
 public import LogNarayana.StackSorting.ValidHookConfigurations.Basic
 public import LogNarayana.Nestohedron.Fertilitope.Basic
 public import LogNarayana.Zonotope.TreeZonotope.Basic
+public import LogNarayana.StackSorting.Counterexample.PiStar
 
 /-!
 # Sanity checks of the definitions against values printed in the paper
@@ -742,6 +743,41 @@ theorem sanity_nlc_coeffs :
   rw [e, h9]
   simp only [coeff_add, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero, coeff_one_add_X_pow, c0, c1, c2]
   norm_num [Nat.choose]
+
+/-! ### The counterexample `π⋆ ∈ S_281` of §9.1 -/
+
+/-- The lowest coefficient of `Γ_{π⋆}(z)`: `γ₁₁ = 7756`. -/
+theorem sanity_coeff_fiberMatchingPolynomial_piStar_eleven :
+    (piStar.fiberMatchingPolynomial ℕ).coeff 11 = 7756 := by
+  rw [List.fiberMatchingPolynomial_piStar, coeff_ofList]
+  decide +kernel
+
+/-- The top coefficient of `Γ_{π⋆}(z)`, `γ₁₄₀`. -/
+theorem sanity_coeff_fiberMatchingPolynomial_piStar_top :
+    (piStar.fiberMatchingPolynomial ℕ).coeff 140 =
+      7321793425309930453534591306897503729998571344228794630144 := by
+  rw [List.fiberMatchingPolynomial_piStar, coeff_ofList]
+  decide +kernel
+
+set_option linter.style.longLine false in
+/-- The value `Γ_{π⋆}(1)`, the number of matchings of `π⋆`. -/
+theorem sanity_eval_one_fiberMatchingPolynomial_piStar :
+    (piStar.fiberMatchingPolynomial ℕ).eval 1 =
+      274467290336393340685333705533204044948400766500576679745448242123712658370619096758773884525176959575738 := by
+  rw [List.fiberMatchingPolynomial_piStar, eval_ofList]
+  decide +kernel
+
+set_option linter.style.longLine false in
+/-- The fertility `|s⁻¹(π⋆)| = D_{π⋆}(1) = ∑_m γ_m 2^{280 - 2m}` of `π⋆`. -/
+theorem sanity_card_stackFiber_piStar :
+    (List.stackFiber piStar).card =
+        7543243388228853769806100983792830565665754426122708290389098181739625685687356167713551776529984160495260900394834438138990816000000000000 ∧
+      (List.stackFiber piStar).card =
+        ∑ m ∈ Finset.range 141, List.gammaPiStar.getD m 0 * 2 ^ (280 - 2 * m) := by
+  have h : (List.stackFiber piStar).card = (piStar.fiberDescentPolynomial ℕ).eval 1 := by
+    simp [List.fiberDescentPolynomial, eval_finsetSum]
+  rw [h, List.fiberDescentPolynomial_piStar, eval_ofList]
+  decide +kernel
 
 end LogNarayanaSanity
 

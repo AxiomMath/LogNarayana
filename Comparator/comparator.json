@@ -73,7 +73,20 @@
         "LogNarayana.Challenge.LooplessMultigraph.splits_weightedOrientationSum",
         "LogNarayana.Challenge.LooplessMultigraph.splits_orientationSum",
         "LogNarayana.Challenge.PartitionAtMostParts.hasOnlyNegativeRoots_schurNarayanaTransform_row",
-        "LogNarayana.Challenge.PartitionAtMostParts.splits_schurNarayanaTransform_hook_one"
+        "LogNarayana.Challenge.PartitionAtMostParts.splits_schurNarayanaTransform_hook_one",
+        "LogNarayana.Challenge.List.piStar_mem_permWords",
+        "LogNarayana.Challenge.List.numDescents_piStar",
+        "LogNarayana.Challenge.List.exists_im_ne_zero_aeval_fiberDescentPolynomial_piStar_eq_zero",
+        "LogNarayana.Challenge.List.fiberDescentPolynomial_piStar_ne_zero",
+        "LogNarayana.Challenge.List.not_splits_fiberDescentPolynomial_piStar",
+        "LogNarayana.Challenge.List.natDegree_fiberDescentPolynomial_piStar",
+        "LogNarayana.Challenge.List.card_roots_fiberDescentPolynomial_piStar",
+        "LogNarayana.Challenge.List.not_isRealStable_basisGeneratingPolynomial_of_rename_eq_fiberTopPolynomial_piStar",
+        "LogNarayana.Challenge.List.exists_isLaminar_isLorentzian_not_isRealStable_basisGeneratingPolynomial_piStar",
+        "LogNarayana.Challenge.List.exists_im_ne_zero_aeval_fiberMatchingPolynomial_piStar_eq_zero",
+        "LogNarayana.Challenge.List.fiberMatchingPolynomial_piStar_ne_zero",
+        "LogNarayana.Challenge.List.isLogConcave_fiberMatchingPolynomial_piStar",
+        "LogNarayana.Challenge.exists_isIntegralBinaryNestohedron_im_ne_zero_aeval_finsum_latticePoints_prod_narayanaPolynomial_eq_zero"
     ],
     "permitted_axioms": [
         "propext",
